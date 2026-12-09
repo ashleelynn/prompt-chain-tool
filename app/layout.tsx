@@ -9,7 +9,7 @@ const sans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-sa
 
 export const metadata: Metadata = {
   title: "Prompt Chain Tool",
-  description: "Build, reorder and test the prompt chains behind The Confession Booth.",
+  description: "Build, reorder and test the prompt chains behind Babble.",
   robots: { index: false, follow: false },
 };
 

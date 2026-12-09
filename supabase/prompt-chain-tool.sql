@@ -1,5 +1,7 @@
 -- Prompt Chain Tool: lets superadmins create, edit, delete and reorder prompt chains and their steps.
 -- Run once in the Supabase SQL Editor (project xrcsimijvzpwurnowbtu). Safe to re-run.
+-- Works with humor-admin/supabase/chain-editor-personas.sql (save_chain_steps and the deferrable
+-- (chain_id, position) rule). Either can run first; neither breaks the other.
 --
 -- Before this, prompt_chains and prompt_chain_steps were read-only for everyone (the chains were seeded by SQL).
 -- After it, only profiles.is_superadmin = true can write; the booth still only reads.

@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <ThemePicker />
       </div>
       <div className="gate-card">
-        <p className="eyebrow">The Confession Booth</p>
+        <p className="eyebrow">Babble</p>
         <h1>Prompt Chain Tool</h1>
         <p className="muted">Superadmins only. Sign in with the Google account that has admin access.</p>
         <form action={signInWithGoogle}>

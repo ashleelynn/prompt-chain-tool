@@ -3,12 +3,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { MOODS } from "./confessions";
 import { CAPTIONS_PER_DROP, captionPrompt } from "./photo-booth";
+import { assemblePrompt } from "./prompt-template";
 
 export type BoothModel = { id: number | null; apiModelId: string; maxTokens: number };
 export type BoothPrompt = { prompt: string; chainId: number | null; model: BoothModel };
 
 // Used only if the settings tables are empty or unreadable, so the booth never goes down over config.
-const FALLBACK_MODEL: BoothModel = { id: null, apiModelId: process.env.ANTHROPIC_MODEL || "claude-opus-5-5", maxTokens: 16000 };
+// Same default as the booth and the admin (Humor-Project-week1/lib/prompt-chain.ts, humor-admin/lib/prompt-chain.ts).
+const FALLBACK_MODEL: BoothModel = { id: null, apiModelId: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", maxTokens: 16000 };
 
 type Step = { chain_id: number; position: number; template: string };
 
@@ -47,21 +49,18 @@ export async function buildBoothPrompt(
     .map((e) => `- Photo: ${e.scene} (${e.mood}) → "${e.caption}"`)
     .join("\n");
 
-  const values: Record<string, string> = {
-    count: String(CAPTIONS_PER_DROP),
-    moods: MOODS.map((m) => m.id).join(", "),
-    theme,
-    context,
-    terms,
-    examples,
-  };
-  // A step that needs an empty optional value is left out entirely.
-  const optional = ["context", "terms", "examples"];
-  const prompt = steps
-    .filter((s) => s.chain_id === chainId)
-    .filter((s) => !optional.some((key) => s.template.includes(`{{${key}}}`) && !values[key]))
-    .map((s) => s.template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => values[key] ?? ""))
-    .join("\n\n");
+  // Same assembly as the admin's live preview (humor-admin/lib/prompt-template.ts, copied here as prompt-template.ts).
+  const prompt = assemblePrompt(
+    steps.filter((s) => s.chain_id === chainId).map((s) => s.template),
+    {
+      count: String(CAPTIONS_PER_DROP),
+      moods: MOODS.map((m) => m.id).join(", "),
+      theme,
+      context,
+      terms,
+      examples,
+    },
+  );
 
   return { prompt, chainId, model };
 }

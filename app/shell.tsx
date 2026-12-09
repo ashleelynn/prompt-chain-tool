@@ -1,23 +1,28 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "./actions";
+import { ToastProvider } from "./toast";
 import { ThemePicker } from "./theme-picker";
 
+// Same frame as the admin: every change reports back through the toast area.
 export function Shell({
   email,
   title,
   lede,
   crumb,
+  wide,
   children,
 }: {
   email: string;
   title: ReactNode;
   lede?: ReactNode;
   crumb?: { href: string; label: string };
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="page">
+    <ToastProvider>
+    <div className={wide ? "page is-wide" : "page"}>
       <header className="topbar">
         <Link href="/" className="wordmark">
           Prompt <em>Chains</em>
@@ -45,6 +50,7 @@ export function Shell({
         {children}
       </main>
     </div>
+    </ToastProvider>
   );
 }
 

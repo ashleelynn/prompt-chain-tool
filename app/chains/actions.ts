@@ -10,8 +10,6 @@ import { buildBoothPrompt, logGenerationRequest } from "@/lib/prompt-chain";
 // Every action re-checks superadmin (requireAdmin), and the database checks it again on each write (RLS).
 
 const oneLine = (v: FormDataEntryValue | null) => String(v ?? "").replace(/\s+/g, " ").trim();
-// Templates keep their line breaks; only trailing space and Windows line endings go.
-const multiLine = (v: FormDataEntryValue | null) => String(v ?? "").replace(/\r\n/g, "\n").trim();
 const idOf = (v: FormDataEntryValue | null) => {
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : null;
@@ -41,32 +39,7 @@ function readChain(formData: FormData) {
   return { name, description: description || null, is_active: isActive } as const;
 }
 
-function readStep(formData: FormData) {
-  const title = oneLine(formData.get("title"));
-  const template = multiLine(formData.get("template"));
-  if (!title || title.length > 80) return { error: "The step title needs 1–80 characters." } as const;
-  if (!template || template.length > 2000) return { error: "The step prompt needs 1–2,000 characters." } as const;
-  return { title, template } as const;
-}
-
 // ---------------------------------------------------------------- chains
-
-// CREATE a chain. It joins the booth's mix at weight 0, so it never reaches the booth until
-// someone gives it a weight in Booth Admin.
-export async function createChain(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const chain = readChain(formData);
-  if ("error" in chain) go("/", { err: chain.error });
-
-  const { data, error } = await supabase.from("prompt_chains").insert(chain).select("id").single();
-  if (error) go("/", { err: error.message });
-
-  const { error: mixError } = await supabase.from("prompt_chain_mix").insert({ chain_id: data.id, weight: 0 });
-  if (mixError) console.error("Adding the chain to the mix failed", mixError);
-
-  revalidatePath("/");
-  go(`/chains/${data.id}`, { msg: "Chain created. Add its first step below." });
-}
 
 // UPDATE a chain's name, description and active flag.
 export async function updateChain(formData: FormData) {
@@ -95,67 +68,6 @@ export async function deleteChain(formData: FormData) {
   if (!data?.length) go(`/chains/${id}`, { err: "permission denied" });
   revalidatePath("/");
   go("/", { msg: `Deleted “${data[0].name}”.` });
-}
-
-// ---------------------------------------------------------------- steps
-
-// CREATE a step, at the end or at a chosen position (the steps after it move down one).
-export async function addStep(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const chainId = idOf(formData.get("chain_id"));
-  if (!chainId) go("/", { err: "That chain doesn’t exist." });
-  const step = readStep(formData);
-  if ("error" in step) go(`/chains/${chainId}`, { err: step.error }, "#add-step");
-  const position = idOf(formData.get("position"));
-
-  const { error } = await supabase.rpc("add_prompt_chain_step", {
-    p_chain_id: chainId,
-    p_title: step.title,
-    p_template: step.template,
-    p_position: position,
-  });
-  revalidatePath(`/chains/${chainId}`);
-  go(`/chains/${chainId}`, error ? { err: error.message } : { msg: `Added “${step.title}”.` }, "#steps");
-}
-
-// UPDATE a step's title and prompt.
-export async function updateStep(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = idOf(formData.get("id"));
-  const chainId = idOf(formData.get("chain_id"));
-  if (!id || !chainId) go("/", { err: "That step doesn’t exist." });
-  const step = readStep(formData);
-  if ("error" in step) go(`/chains/${chainId}`, { err: step.error }, `#step-${id}`);
-
-  const { data, error } = await supabase.from("prompt_chain_steps").update(step).eq("id", id).select("id");
-  if (!error && !data?.length) go(`/chains/${chainId}`, { err: "permission denied" });
-  revalidatePath(`/chains/${chainId}`);
-  go(`/chains/${chainId}`, error ? { err: error.message } : { msg: `Saved “${step.title}”.` }, `#step-${id}`);
-}
-
-// DELETE a step; the ones after it move up so the chain stays numbered 1, 2, 3…
-export async function deleteStep(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = idOf(formData.get("id"));
-  const chainId = idOf(formData.get("chain_id"));
-  if (!id || !chainId) go("/", { err: "That step doesn’t exist." });
-
-  const { error } = await supabase.rpc("delete_prompt_chain_step", { p_step_id: id });
-  revalidatePath(`/chains/${chainId}`);
-  go(`/chains/${chainId}`, error ? { err: error.message } : { msg: "Step deleted." }, "#steps");
-}
-
-// REORDER: move a step to a new position (e.g. step 2 to step 1); the steps in between shift by one.
-export async function moveStep(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = idOf(formData.get("id"));
-  const chainId = idOf(formData.get("chain_id"));
-  const to = idOf(formData.get("to"));
-  if (!id || !chainId || !to) go("/", { err: "That step doesn’t exist." });
-
-  const { error } = await supabase.rpc("move_prompt_chain_step", { p_step_id: id, p_to: to });
-  revalidatePath(`/chains/${chainId}`);
-  go(`/chains/${chainId}`, error ? { err: error.message } : { msg: `Moved to step ${to}.` }, `#step-${id}`);
 }
 
 // ---------------------------------------------------------------- generate
