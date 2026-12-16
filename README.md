@@ -7,7 +7,7 @@ The third app for Babble (after the public site and Babble Admin). Superadmins u
 - **Mix:** set each chain's booth weight, or create a chain from a copy of another one or the starter steps. Saves show a toast with the effect on the next drop.
 - **Generate media:** upload a photo and run it through one chain. The result is saved as a real drop and logged with that chain.
 - **Media by chain:** each chain page lists every drop that chain produced, with captions, scores and the exact prompt Claude got.
-- **Theme:** Light, Dark or System, remembered per browser.
+- **Look:** Babble Admin's design system and header, so the two back-office apps match. Light, Dark or System theme (picker in the nav row), remembered per browser.
 
 ## Screens
 
@@ -30,6 +30,7 @@ Google sign-in, then `profiles.is_superadmin` must be true. This is checked in t
 A chain's steps are joined top to bottom into one prompt, with `{{placeholders}}` filled in (`count`, `moods`, `theme`, `context`, `terms`, `examples`). A step that uses `{{context}}`, `{{terms}}` or `{{examples}}` is left out when that value is empty. This tool shares its logic with the other two apps. Keep these in step:
 
 - `lib/prompt-template.ts` is a copy of `humor-admin/lib/prompt-template.ts`. The fill-in and skip rules live there.
+- `app/globals.css` is `humor-admin/app/globals.css` plus a dark theme and a few tool-only classes at the end. `app/tool-nav.tsx` follows `humor-admin/app/admin-nav.tsx`. Change the admin first, then copy.
 - `lib/prompt-chain.ts` and `lib/claude.ts` match `Humor-Project-week1/lib/` (the booth), plus the `chainId` override this tool uses to test one chain.
 - The default model is `claude-sonnet-5-5` in all three apps.
 - All three apps read and write the same Supabase tables. A step saved here shows up in the admin and the booth.

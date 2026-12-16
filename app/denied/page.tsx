@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { signOut } from "../actions";
-import { ThemePicker } from "../theme-picker";
 
 export const metadata = { title: "No access · Prompt Chain Tool" };
 
@@ -15,9 +14,6 @@ export default async function DeniedPage() {
 
   return (
     <main className="gate">
-      <div className="gate-theme">
-        <ThemePicker />
-      </div>
       <div className="gate-card">
         <p className="eyebrow">No access</p>
         <h1>Superadmins only</h1>

@@ -1,5 +1,4 @@
 import { signInWithGoogle } from "../actions";
-import { ThemePicker } from "../theme-picker";
 
 export const metadata = { title: "Sign in · Prompt Chain Tool" };
 
@@ -7,9 +6,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <main className="gate">
-      <div className="gate-theme">
-        <ThemePicker />
-      </div>
       <div className="gate-card">
         <p className="eyebrow">Babble</p>
         <h1>Prompt Chain Tool</h1>

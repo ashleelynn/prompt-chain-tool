@@ -1,10 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { signOut } from "./actions";
 import { ToastProvider } from "./toast";
-import { ThemePicker } from "./theme-picker";
+import { ToolNav } from "./tool-nav";
 
-// Same frame as the admin: every change reports back through the toast area.
+// Same frame as Babble Admin (humor-admin/app/shell.tsx): its header, page head and toast area.
 export function Shell({
   email,
   title,
@@ -23,20 +22,7 @@ export function Shell({
   return (
     <ToastProvider>
     <div className={wide ? "page is-wide" : "page"}>
-      <header className="topbar">
-        <Link href="/" className="wordmark">
-          Prompt <em>Chains</em>
-        </Link>
-        <div className="topbar-right">
-          <ThemePicker />
-          <form action={signOut} className="whoami">
-            <span className="muted small">{email}</span>
-            <button className="btn ghost small" type="submit">
-              Sign out
-            </button>
-          </form>
-        </div>
-      </header>
+      <ToolNav email={email} />
       <main>
         <div className="page-head">
           {crumb && (

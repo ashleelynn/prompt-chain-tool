@@ -97,7 +97,7 @@ export default async function ChainPage({
 
           <GenerateForm chainId={chain.id} themes={THEMES} today={themeFor()} disabled={stepCount === 0} />
 
-          <form action={deleteChain} className="panel form-grid danger-zone">
+          <form action={deleteChain} className="panel form-grid danger">
             <h2>Delete chain</h2>
             <p className="muted small">Removes the chain and its {count(stepCount, "step")}. Media it already made stays on Babble.</p>
             <input type="hidden" name="id" value={chain.id} />
