@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/admin";
-import { Shell } from "../shell";
+import { Notices, Shell } from "../shell";
 import type { SavedStep } from "./actions";
 import type { WorkspaceChain } from "./chain-workspace";
 import { PromptChainsClient } from "./prompt-chains-client";
@@ -12,9 +12,9 @@ type Step = SavedStep & { chain_id: number };
 type Mix = { chain_id: number; weight: number };
 
 // READ chains, steps and the mix; edit the mix and each chain's steps.
-export default async function PromptChainsPage({ searchParams }: { searchParams: Promise<{ chain?: string }> }) {
+export default async function PromptChainsPage({ searchParams }: { searchParams: Promise<{ chain?: string; msg?: string; err?: string }> }) {
   const { supabase, user } = await requireAdmin();
-  const { chain } = await searchParams;
+  const { chain, msg, err } = await searchParams;
   const [cRes, sRes, mRes, tRes, eRes] = await Promise.all([
     // generation_requests(count): the database counts each chain's requests instead of sending every row.
     supabase.from("prompt_chains").select("id, name, description, is_active, generation_requests(count)").order("id"),
@@ -49,7 +49,7 @@ export default async function PromptChainsPage({ searchParams }: { searchParams:
       wide
       lede="Each drop picks one active chain at random, weighted by the mix, and joins its steps into the prompt Claude gets."
     >
-      {error && <p className="notice is-error">{error}</p>}
+      <Notices msg={msg} err={err ?? error} />
 
       <PromptChainsClient
         mixChains={chains.map((c) => ({ id: c.id, name: c.name, is_active: c.is_active, weight: weights.get(c.id) ?? 0, requests: used.get(c.id) ?? 0 }))}
