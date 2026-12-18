@@ -418,3 +418,27 @@ mark.ph-fill.is-empty { background: transparent; color: var(--ink-3); font-weigh
 .ph-menu-fixed { display: grid; gap: 4px; margin: 4px 8px 6px; font-size: .8125rem; line-height: 1.5; color: var(--ink-2); }
 .ph-menu-fixed .ph-menu-label { margin: 0; }
 .ph-menu-group { display: block; margin: 8px 8px 2px; font-size: .6875rem; font-weight: 600; letter-spacing: .04em; color: var(--kohlrabi); }
+
+/* New chain form: one starter template, a step preview and a hint that says why Create is off */
+.new-chain { gap: 16px; padding: 20px; border-style: solid; border-color: rgb(153 78 168 / .35); }
+.new-chain-head { display: grid; gap: 4px; }
+.new-chain-head h3 { margin: 0; font: 400 1.375rem/1.2 var(--serif); }
+.new-chain-grid label { gap: 6px; }
+.label-hint { margin: 0; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.new-chain .field:focus-visible { outline: 2px solid var(--kohlrabi); outline-offset: 1px; border-color: var(--kohlrabi); }
+.new-chain .field[aria-invalid] { border-color: var(--danger); }
+.starter-preview { display: grid; gap: 8px; }
+.starter-preview ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; counter-reset: step; }
+.starter-preview li { counter-increment: step; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--white); font-size: .8125rem; font-weight: 600; }
+.starter-preview li::before { content: counter(step); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--lilac); color: var(--kohlrabi); font-size: .6875rem; font-weight: 700; }
+.new-chain-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid rgb(153 78 168 / .2); }
+.new-chain-hint { margin: 0; color: var(--ink-2); }
+.new-chain-hint.is-error { color: var(--danger); }
+.btn.create-btn { background: var(--kohlrabi); border-color: var(--kohlrabi); color: #fff; }
+.btn.create-btn:hover:not(:disabled) { background: #7f3d8c; }
+.btn.create-btn:disabled { cursor: not-allowed; opacity: .4; }
+
+/* Delete chain, in the open chain's header */
+.editor-panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.editor-panel-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.label-row { display: flex; align-items: baseline; gap: 8px; }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useToast } from "../toast";
+import { STARTER_STEPS } from "@/lib/starter-steps";
 import { createChain, deleteChain, saveMix } from "./actions";
 
 export type MixChain = { id: number; name: string; is_active: boolean; weight: number; requests: number };
@@ -195,25 +196,35 @@ function NewChainForm({
   onCancel,
 }: {
   chains: { id: number; name: string }[];
-  onCreate: (input: { name: string; description: string; weight: number; copyFrom: number | null }) => Promise<boolean>;
+  onCreate: (input: { name: string; description: string; weight: number }) => Promise<boolean>;
   onCancel: () => void;
 }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [weight, setWeight] = useState(20);
-  const [copyFrom, setCopyFrom] = useState<string>(chains[0] ? String(chains[0].id) : "starter");
   const [pending, start] = useTransition();
-  const valid = !!name.trim() && Number.isInteger(weight) && weight >= 0 && weight <= 100;
+  const taken = chains.some((c) => c.name.trim().toLowerCase() === name.trim().toLowerCase());
+  const weightOk = Number.isInteger(weight) && weight >= 0 && weight <= 100;
+  const valid = !!name.trim() && !taken && weightOk;
+  const hint = !name.trim()
+    ? "Give it a name to create it."
+    : taken
+      ? "A chain with that name already exists."
+      : !weightOk
+        ? "The weight must be a whole number from 0 to 100."
+        : weight === 0
+          ? "Weight 0: it's saved but off, so no drops use it until you raise it."
+          : `Weight ${weight}: real drops start using it right away.`;
   const submit = () =>
     start(async () => {
-      await onCreate({ name, description, weight, copyFrom: copyFrom === "starter" ? null : Number(copyFrom) });
+      await onCreate({ name, description, weight });
     });
 
   return (
     <div
       className="new-chain"
       role="group"
-      aria-label="New chain"
+      aria-labelledby="new-chain-title"
       onKeyDown={(e) => {
         if (e.key === "Escape") onCancel();
         // This sits inside the mix form: Enter here creates the chain instead of saving the mix.
@@ -223,14 +234,26 @@ function NewChainForm({
         }
       }}
     >
-      <p className="eyebrow">New chain</p>
+      <div className="new-chain-head">
+        <h3 id="new-chain-title">New chain</h3>
+        <p className="muted small">Name a new caption voice. It starts with the 8 basic steps below, and you edit them after.</p>
+      </div>
+
       <div className="new-chain-grid">
         <label>
           Name
-          <input className="field" value={name} maxLength={80} autoFocus placeholder="e.g. Late-night study spiral" onChange={(e) => setName(e.target.value)} />
+          <input
+            className="field"
+            value={name}
+            maxLength={80}
+            autoFocus
+            placeholder="e.g. Transplant"
+            aria-invalid={taken || undefined}
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
         <label>
-          Starting weight
+          <span className="label-row">Weight <span className="label-hint">0–100</span></span>
           <input
             className="field weight"
             type="number"
@@ -241,33 +264,32 @@ function NewChainForm({
           />
         </label>
         <label className="span-2">
-          Description <span className="muted small">(optional)</span>
+          <span className="label-row">Description <span className="label-hint">optional</span></span>
           <input className="field" value={description} maxLength={300} placeholder="What makes this voice different" onChange={(e) => setDescription(e.target.value)} />
         </label>
-        <label className="span-2">
-          Start from
-          <select className="field" value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
-            {chains.map((c) => (
-              <option key={c.id} value={c.id}>
-                A copy of {c.name}
-              </option>
-            ))}
-            <option value="starter">The starter template (8 basic steps)</option>
-          </select>
-        </label>
       </div>
-      <div className="panel-actions">
-        <button
-          type="button"
-          className="btn small"
-          disabled={pending || !valid}
-          onClick={submit}
-        >
-          {pending ? "Creating…" : "Create and add to mix"}
-        </button>
-        <button type="button" className="btn ghost small" onClick={onCancel} disabled={pending}>
-          Cancel
-        </button>
+
+      <div className="starter-preview">
+        <p className="label-hint">Starts with</p>
+        <ol>
+          {STARTER_STEPS.map((step) => (
+            <li key={step.title}>{step.title}</li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="new-chain-foot">
+        <p className={`small new-chain-hint${taken || !weightOk ? " is-error" : ""}`} aria-live="polite">
+          {hint}
+        </p>
+        <div className="panel-actions">
+          <button type="button" className="btn ghost small" onClick={onCancel} disabled={pending}>
+            Cancel
+          </button>
+          <button type="button" className="btn small create-btn" disabled={pending || !valid} onClick={submit}>
+            {pending ? "Creating…" : "Create chain"}
+          </button>
+        </div>
       </div>
     </div>
   );

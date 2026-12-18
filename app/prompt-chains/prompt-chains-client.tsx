@@ -45,6 +45,13 @@ export function PromptChainsClient({
         dirty={dirty}
         onSelect={(id) => select(id)}
         onDirtyChange={onDirtyChange}
+        onDeleted={(id) => {
+          // Open the next chain in the list; the list itself refreshes from the server.
+          const next = chains.find((c) => c.id !== id);
+          if (next) select(next.id, { force: true });
+          else setSelected(null);
+          setDirty(false);
+        }}
         preview={preview}
       />
     </>
